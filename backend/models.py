@@ -1,6 +1,7 @@
 from sqlalchemy import String, CheckConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 from database import Base
+from sqlalchemy import String, CheckConstraint, Text
 
 class Application(Base):
     __tablename__ = "applications"
@@ -9,6 +10,7 @@ class Application(Base):
     company: Mapped[str] = mapped_column(String(255))
     job_title: Mapped[str] = mapped_column(String(255))
     status: Mapped[str] = mapped_column(String(20))
+    job_description: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     __table_args__ = (
         CheckConstraint(

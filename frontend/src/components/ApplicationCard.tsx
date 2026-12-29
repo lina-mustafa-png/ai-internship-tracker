@@ -1,17 +1,34 @@
 import type { Application, ApplicationStatus } from "../types/application";
+import ApplicationAnalysis from "./ApplicationAnalysis";
 
 type ApplicationCardProps = {
   application: Application;
   onDelete: (id: number) => void;
   onUpdateStatus: (id: number, newStatus: ApplicationStatus) => void;
+  resumeText: string | null;
 };
 
-function ApplicationCard({ application, onDelete, onUpdateStatus }: ApplicationCardProps) {
+function ApplicationCard({ application, onDelete, onUpdateStatus, resumeText }: ApplicationCardProps) {
   return (
     <div>
         <h3>{application.company}</h3>
         <p>{application.jobTitle}</p>
-        <p>{application.status}</p>
+
+        {resumeText && application.jobDescription ? (
+            <ApplicationAnalysis
+            applicationId={application.id}
+            resumeText={resumeText}
+        />
+        ) : (
+            <p>Upload a résumé and provide a job description to analyze.</p>
+        )}
+
+        {application.jobDescription && (
+            <details>
+                <summary>Job Description</summary>
+                <p>{application.jobDescription}</p>
+            </details>
+        )}
 
         <select
             value={application.status}

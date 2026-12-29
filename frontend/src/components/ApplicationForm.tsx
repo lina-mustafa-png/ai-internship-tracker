@@ -5,7 +5,8 @@ type ApplicationFormProps = {
   onAdd: (
     company: string,
     jobTitle: string,
-    status: ApplicationStatus
+    status: ApplicationStatus,
+    jobDescription: string
   ) => void;
 
   onCancel: () => void;
@@ -18,6 +19,7 @@ function ApplicationForm({
   const [company, setCompany] = useState("");
   const [jobTitle, setJobTitle] = useState("");
   const [status, setStatus] = useState<ApplicationStatus>("Saved");
+  const [jobDescription, setJobDescription] = useState("");
 
   return (
     <div>
@@ -59,7 +61,17 @@ function ApplicationForm({
         <option value="Rejected">Rejected</option>
       </select>
 
-      <button onClick={() => onAdd(company, jobTitle, status)}>
+      <label htmlFor="jobDescription">Job Description</label>
+
+      <textarea
+        id="jobDescription"
+        placeholder="Paste the job description here..."
+        value={jobDescription}
+        onChange={(event) => setJobDescription(event.target.value)}
+        rows={6}
+      />
+
+      <button onClick={() => onAdd(company, jobTitle, status, jobDescription)}>
         Save Application
       </button>
 

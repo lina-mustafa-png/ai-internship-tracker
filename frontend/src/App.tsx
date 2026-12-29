@@ -2,16 +2,16 @@
 import { useState, useEffect } from "react";
 import ApplicationCard from "./components/ApplicationCard";
 import ApplicationForm from "./components/ApplicationForm";
-import type {
-  Application,
-  ApplicationStatus
-} from "./types/application";
+import type { Application, ApplicationStatus } from "./types/application";
+import ResumeUpload from "./components/ResumeUpload";
+import type { Resume } from "./types/resume";
 
 // defines a React component 
 function App() {
   // showForm -> current state value, setShowForm -> update state, false -> initial state value (false = not initially displayed)
   const [showForm, setShowForm] = useState(false);
   const [applications, setApplications] = useState<Application[]>([]);
+  const [resume, setResume] = useState<Resume | null>(null);
 
   useEffect(() => {
   async function loadApplications() {
@@ -38,7 +38,8 @@ function App() {
   async function addApplication(
     company: string,
     jobTitle: string,
-    status: ApplicationStatus
+    status: ApplicationStatus,
+    jobDescription: string
   ) {
     if (company.trim() === "" || jobTitle.trim() === ""){
       alert("Please fill in all fields.");
@@ -56,7 +57,8 @@ function App() {
         body: JSON.stringify({
           company,
           jobTitle,
-          status
+          status,
+          jobDescription: jobDescription.trim() || null
         })
       }
     );
@@ -155,6 +157,16 @@ async function updateStatus(id: number, newStatus: ApplicationStatus) {
           />
       )}
 
+      <ResumeUpload onExtract={setResume} />
+      {resume && (
+        <div>
+          <p>Uploaded résumé: {resume.filename}</p>
+          <button onClick={() => setResume(null)}>
+            Remove Résumé
+          </button>
+        </div>
+      )}
+
       <div>
         {applications.length === 0 && ( <p>No applications yet.</p>)}
         {applications.map((application) => (
@@ -163,6 +175,7 @@ async function updateStatus(id: number, newStatus: ApplicationStatus) {
             application={application}
             onDelete={deleteApplication}
             onUpdateStatus={updateStatus}
+            resumeText={resume?.text ?? null}
           />
         ))}
       </div>
