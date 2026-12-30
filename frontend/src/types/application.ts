@@ -12,4 +12,10 @@ export type Application = {
   jobTitle: string;
   status: ApplicationStatus;
   jobDescription: string | null;
+  jobUrl: string | null;
+  deadline: string | null;
+  applicationDate: string | null;
+  notes: string | null;
 };
+
+export type ApplicationInput = Omit<Application, "id">;

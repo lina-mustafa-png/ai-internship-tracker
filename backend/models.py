@@ -2,6 +2,8 @@ from sqlalchemy import String, CheckConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 from database import Base
 from sqlalchemy import String, CheckConstraint, Text
+from datetime import date
+from sqlalchemy import Date
 
 class Application(Base):
     __tablename__ = "applications"
@@ -17,4 +19,20 @@ class Application(Base):
             "status IN ('Saved', 'Applied', 'Interview', 'Offer', 'Rejected')",
             name=" valid_application_status".strip()
         ),
+    )
+
+    job_url: Mapped[str | None] = mapped_column(
+        Text, nullable=True
+    )
+
+    deadline: Mapped[date | None] = mapped_column(
+        Date, nullable=True
+    )
+
+    application_date: Mapped[date | None] = mapped_column(
+        Date, nullable=True
+    )
+
+    notes: Mapped[str | None] = mapped_column(
+        Text, nullable=True
     )

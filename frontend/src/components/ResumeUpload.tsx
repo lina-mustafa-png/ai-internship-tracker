@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Resume } from "../types/resume";
+import { API_URL } from "../config";
 
 type ResumeUploadProps = {
   onExtract: (resume: Resume) => void;
@@ -24,7 +25,7 @@ function ResumeUpload({ onExtract }: ResumeUploadProps) {
       formData.append("file", file);
 
       const response = await fetch(
-        "http://127.0.0.1:8000/resumes/extract",
+        `${API_URL}/resumes/extract`,
         {
           method: "POST",
           body: formData
@@ -48,25 +49,38 @@ function ResumeUpload({ onExtract }: ResumeUploadProps) {
   }
 
   return (
-    <div>
-      <h2>My Résumé</h2>
+    <div className="resume-upload">
+      <div>
+        <h2>My Résumé</h2>
 
-      <input
-        type="file"
-        accept=".pdf,application/pdf"
-        onChange={(event) =>
-          setFile(event.target.files?.[0] ?? null)
-        }
-      />
+        <p className="muted-text">
+          Upload a PDF to compare your qualifications
+          against job descriptions.
+        </p>
+      </div>
 
-      <button
-        onClick={uploadResume}
-        disabled={loading || !file}
-      >
-        {loading ? "Processing..." : "Upload Résumé"}
-      </button>
+      <div className="resume-controls">
+        <input
+          type="file"
+          accept=".pdf,application/pdf"
+          aria-label="Select résumé PDF"
+          onChange={event =>
+            setFile(event.target.files?.[0] ?? null)
+          }
+        />
 
-      {error && <p>{error}</p>}
+        <button
+          className="button button-primary"
+          onClick={uploadResume}
+          disabled={loading || !file}
+        >
+          {loading ? "Processing..." : "Upload Résumé"}
+        </button>
+      </div>
+
+      {error && (
+        <p className="error-text" role="alert">{error}</p>
+      )}
     </div>
   );
 }

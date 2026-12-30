@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { ResumeAnalysis } from "../types/analysis.ts";
+import { API_URL } from "../config";
 
 type ApplicationAnalysisProps = {
   applicationId: number;
@@ -14,6 +15,7 @@ function ApplicationAnalysis({
   const [analyzedResume, setAnalyzedResume] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [expanded, setExpanded] = useState(true);
 
   async function analyzeResume() {
     setLoading(true);
@@ -22,7 +24,7 @@ function ApplicationAnalysis({
 
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/applications/${applicationId}/analyze`,
+        `${API_URL}/applications/${applicationId}`,
         {
           method: "POST",
           headers: {
@@ -40,6 +42,7 @@ function ApplicationAnalysis({
 
       setAnalysis(result);
       setAnalyzedResume(resumeText);
+      setExpanded(true);
 
     } catch (error) {
       console.error(error);
@@ -51,43 +54,68 @@ function ApplicationAnalysis({
 
   return (
     <div>
-      <button onClick={analyzeResume} disabled={loading}>
-        {loading ? "Analyzing..." : "Analyze My Résumé"}
-      </button>
+        <button
+            className="button button-primary"
+            onClick={analyzeResume}
+            disabled={loading}
+        >
+            {loading ? "Analyzing..." : "Analyze My Résumé"}
+        </button>
 
       {error && <p>{error}</p>}
 
       {analysis && analyzedResume === resumeText && (
-        <div>
-          <h3>AI Analysis</h3>
-          <p>{analysis.summary}</p>
+        <div className="analysis-result">
+          <div className="analysis-header">
+            <h3>AI Analysis</h3>
 
-          <h4>Matching Skills</h4>
-
-          {analysis.matchingSkills.map((match, index) => (
-            <div key={index}>
-              <strong>{match.skill}</strong>
-              <p>{match.evidence}</p>
-            </div>
-          ))}
-
-          <h4>Skills Not Demonstrated</h4>
-
-          <ul>
-            {analysis.notDemonstratedSkills.map((skill, index) => (
-                <li key={index}>{skill}</li>
-            ))}
-          </ul>
-
-          <h4>Recommendations</h4>
-
-          <ul>
-            {analysis.recommendations.map((recommendation, index) => (
-                <li key={index}>{recommendation}</li>
-            ))}
-          </ul>
+            <button
+                className="button button-secondary"
+                onClick={() => setExpanded(previous => !previous)}
+                aria-expanded={expanded}
+            >
+                {expanded ? "Hide Analysis" : "Show Analysis"}
+            </button>
         </div>
-      )}
+
+        {expanded && (
+            <div>
+                <p>{analysis.summary}</p>
+
+                <p className="analysis-disclaimer">
+                    AI-generated analysis may contain inaccuracies.
+                    Review all suggestions against your résumé and the
+                    original job description.
+                </p>
+
+                <h4>Matching Skills</h4>
+
+                {analysis.matchingSkills.map((match, index) => (
+                    <div className="skill-match" key={index}>
+                        <strong>{match.skill}</strong>
+                        <p>{match.evidence}</p>
+                    </div>
+                ))}
+
+                <h4>Skills Not Demonstrated</h4>
+
+                <ul>
+                    {analysis.notDemonstratedSkills.map((skill, index) => (
+                        <li key={index}>{skill}</li>
+                    ))}
+                </ul>
+
+                <h4>Recommendations</h4>
+
+                <ul>
+                    {analysis.recommendations.map((recommendation, index) => (
+                        <li key={index}>{recommendation}</li>
+                    ))}
+                </ul>
+            </div>
+            )}
+        </div>
+        )}
     </div>
   );
 }

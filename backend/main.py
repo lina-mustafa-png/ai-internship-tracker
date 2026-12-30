@@ -11,6 +11,10 @@ from fastapi import UploadFile
 from pypdf import PdfReader
 from io import BytesIO
 from ai_service import analyze_resume, ResumeAnalysis
+from datetime import date
+from pydantic import HttpUrl
+from typing import Literal, Annotated
+from pydantic import BaseModel, Field, HttpUrl, StringConstraints
 
 app = FastAPI()
 
@@ -20,15 +24,44 @@ app.add_middleware(
         "http://localhost:5173",
         "http://127.0.0.1:5173"
     ],
-    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_methods=["GET", "POST", "PATCH", "DELETE", "PUT"],
     allow_headers=["Content-Type"]
 )
 
+RequiredText = Annotated[
+    str,
+    StringConstraints(
+        strip_whitespace=True,
+        min_length=1,
+        max_length=255
+    )
+]
+
 class ApplicationCreate(BaseModel):
-    company: str
-    jobTitle: str
-    status: Literal["Saved", "Applied", "Interview", "Offer", "Rejected"]
-    jobDescription: str | None = None
+    company: RequiredText
+    jobTitle: RequiredText
+
+    status: Literal[
+        "Saved",
+        "Applied",
+        "Interview",
+        "Offer",
+        "Rejected"
+    ]
+
+    jobDescription: str | None = Field(
+        default=None,
+        max_length=12000
+    )
+
+    jobUrl: HttpUrl | None = None
+    deadline: date | None = None
+    applicationDate: date | None = None
+
+    notes: str | None = Field(
+        default=None,
+        max_length=4000
+    )
 
 class ApplicationUpdate(BaseModel):
     status: Literal["Saved", "Applied", "Interview", "Offer", "Rejected"]
@@ -57,7 +90,11 @@ def serialize_application(application: Application):
         "company": application.company,
         "jobTitle": application.job_title,
         "status": application.status,
-        "jobDescription": application.job_description
+        "jobDescription": application.job_description,
+        "jobUrl": application.job_url,
+        "deadline": application.deadline,
+        "applicationDate": application.application_date,
+        "notes": application.notes
     }
 
 @app.get("/")
@@ -83,7 +120,11 @@ def create_application(application: ApplicationCreate):
         company=application.company,
         job_title=application.jobTitle,
         status=application.status,
-        job_description=application.jobDescription
+        job_description=application.jobDescription,
+        job_url=str(application.jobUrl) if application.jobUrl else None,
+        deadline=application.deadline,
+        application_date=application.applicationDate,
+        notes=application.notes
     )
 
         db.add(new_application)
@@ -221,3 +262,30 @@ def analyze_application(
             status_code=502,
             detail="AI analysis failed"
         )
+
+@app.put("/applications/{id}")
+def replace_application(id: int, updated: ApplicationCreate):
+    with Session(engine) as db:
+        application = db.get(Application, id)
+
+        if application is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Application not found"
+            )
+
+        application.company = updated.company
+        application.job_title = updated.jobTitle
+        application.status = updated.status
+        application.job_description = updated.jobDescription
+        application.job_url = (
+            str(updated.jobUrl) if updated.jobUrl else None
+        )
+        application.deadline = updated.deadline
+        application.application_date = updated.applicationDate
+        application.notes = updated.notes
+
+        db.commit()
+        db.refresh(application)
+
+        return serialize_application(application)
