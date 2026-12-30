@@ -24,7 +24,7 @@ function ApplicationAnalysis({
 
     try {
       const response = await fetch(
-        `${API_URL}/applications/${applicationId}`,
+        `${API_URL}/applications/${applicationId}/analyze`,
         {
           method: "POST",
           headers: {
@@ -61,6 +61,13 @@ function ApplicationAnalysis({
         >
             {loading ? "Analyzing..." : "Analyze My Résumé"}
         </button>
+
+        {loading && (
+          <p className="muted-text" role="status">
+            Comparing your résumé against the job description.
+            Local AI processing may take a minute or longer.
+          </p>
+        )}
 
       {error && <p>{error}</p>}
 

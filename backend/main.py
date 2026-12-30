@@ -256,7 +256,7 @@ def analyze_application(
         )
 
     except Exception as error:
-        print("AI analysis failed:", type(error).__name__)
+        print(f"AI analysis failed:, {type(error).__name__}", flush=True)
 
         raise HTTPException(
             status_code=502,
